@@ -1,10 +1,35 @@
-import { useState } from "react";
+import { useState, useRef, TouchEvent } from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { athkar } from "../data/athkar";
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
+
+  const handleTouchStart = (e: TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    const swipeDistance = touchEndX.current - touchStartX.current;
+    const minSwipeDistance = 50; // Minimum distance for a swipe to register
+
+    if (Math.abs(swipeDistance) > minSwipeDistance) {
+      if (swipeDistance > 0 && currentPage > 0) {
+        // Swipe right to go to previous page
+        goToPrevPage();
+      } else if (swipeDistance < 0 && currentPage < athkar.length - 1) {
+        // Swipe left to go to next page
+        goToNextPage();
+      }
+    }
+  };
 
   const goToNextPage = () => {
     if (currentPage < athkar.length - 1 && !isAnimating) {
@@ -29,7 +54,12 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-parchment flex flex-col items-center justify-center p-4 md:p-8">
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-2xl overflow-hidden">
-        <div className="relative h-[80vh] flex items-center justify-center">
+        <div 
+          className="relative h-[80vh] flex items-center justify-center"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
           {/* Page Content */}
           <div
             className={`w-full h-full p-8 ${
