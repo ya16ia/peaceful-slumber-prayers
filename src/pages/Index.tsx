@@ -67,7 +67,8 @@ const Index = () => {
           <div
             className={`w-full h-full p-8 transition-transform duration-300 ease-out`}
             style={{
-              transform: `translateX(${dragDistance}px) ${isAnimating ? 'rotateY(-180deg)' : ''}`,
+              transform: `translateX(${dragDistance}px) translateY(${isAnimating ? '100%' : '0'})`,
+              opacity: isAnimating ? 0 : 1,
             }}
           >
             <div className="max-w-2xl mx-auto text-right">
