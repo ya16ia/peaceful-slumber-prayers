@@ -1,11 +1,72 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { ChevronRight, ChevronLeft } from "lucide-react";
+import { athkar } from "../data/athkar";
 
 const Index = () => {
+  const [currentPage, setCurrentPage] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const goToNextPage = () => {
+    if (currentPage < athkar.length - 1 && !isAnimating) {
+      setIsAnimating(true);
+      setTimeout(() => {
+        setCurrentPage(prev => prev + 1);
+        setIsAnimating(false);
+      }, 500);
+    }
+  };
+
+  const goToPrevPage = () => {
+    if (currentPage > 0 && !isAnimating) {
+      setIsAnimating(true);
+      setTimeout(() => {
+        setCurrentPage(prev => prev - 1);
+        setIsAnimating(false);
+      }, 500);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-parchment flex flex-col items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-2xl overflow-hidden">
+        <div className="relative h-[80vh] flex items-center justify-center">
+          {/* Page Content */}
+          <div
+            className={`w-full h-full p-8 ${
+              isAnimating ? "animate-page-turn" : ""
+            }`}
+          >
+            <div className="max-w-2xl mx-auto text-right">
+              <h1 className="text-2xl md:text-3xl font-bold text-gold mb-6 text-center">
+                {athkar[currentPage].title}
+              </h1>
+              <p className="text-xl md:text-2xl leading-relaxed text-inkBrown whitespace-pre-wrap">
+                {athkar[currentPage].content}
+              </p>
+            </div>
+          </div>
+
+          {/* Navigation Controls */}
+          <div className="absolute bottom-4 left-0 right-0 flex justify-center items-center gap-8">
+            <button
+              onClick={goToPrevPage}
+              disabled={currentPage === 0}
+              className="p-2 rounded-full bg-gold/10 hover:bg-gold/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-6 h-6 text-gold" />
+            </button>
+            <span className="text-inkBrown">
+              {currentPage + 1} / {athkar.length}
+            </span>
+            <button
+              onClick={goToNextPage}
+              disabled={currentPage === athkar.length - 1}
+              className="p-2 rounded-full bg-gold/10 hover:bg-gold/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRight className="w-6 h-6 text-gold" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
